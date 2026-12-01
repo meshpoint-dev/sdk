@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.0
+
+`Check` type; `ItemInput.check` and `Item.check`: an optional `{glob, pattern}` rule the edit hook evaluates against the text about to be written to a matching file.
+
 ## 1.7.0
 
 `MeshpointClient.hooks(stats)`: hook health counts (`HookStats`: harness, event, fired, failed, ms) attached to the next capture, kept for the next attempt when that capture fails.

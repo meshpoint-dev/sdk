@@ -48,6 +48,7 @@ export interface Item {
   superseded_by: string;
   // Last explicit confirmation; verified sightings update verified_at.
   confirmed_at: number;
+  check?: Check;
 }
 
 export interface ItemInput {
@@ -64,6 +65,14 @@ export interface ItemInput {
   key?: string;
   // Full ids of items this one replaces; the platform marks them superseded.
   supersedes?: string[];
+  check?: Check;
+}
+
+// A rule the edit hook evaluates: a change to a file matching `glob` whose new text matches
+// `pattern` (a regular expression, as the platform compiles it) gets a warning naming the item.
+export interface Check {
+  glob: string;
+  pattern: string;
 }
 
 export type SightingResult = "verified" | "suspect" | "stale";
