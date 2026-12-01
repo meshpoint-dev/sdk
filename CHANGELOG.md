@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0
+
+`ClientOptions.agent`: the harness that produced the turns, sent with every capture when it differs from the token's agent. Imported transcripts keep their producing harness on the platform instead of the uploader's name.
+
 ## 1.4.0
 
 Distillation prompts and parsers shared with the CLI and the platform: `DISTILL_SYSTEM`, `DISTILL_RULES`, `renderTranscript()`, `sessionPrompt()`, `consolidatePrompt()`, `parseProposed()`, `parseProposedWith()`, `parseMerged()`, `jsonBlock()`, with the `ProposedItem`, `MergedItem`, `TranscriptLine`, `SessionMeta` and `LiveItem` types. Pure functions over text; `meshpoint import sessions` and the console's Distill action send the same prompt.

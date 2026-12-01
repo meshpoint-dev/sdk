@@ -119,6 +119,19 @@ describe("MeshpointClient", () => {
     expect((calls[1]?.body as { turns: { body: string }[] }).turns.map((t) => t.body)).toEqual(["a", "b"]);
   });
 
+  it("names the producing harness on each capture when given", async () => {
+    const { fn, calls } = fakeFetch();
+    const c = client(fn, { session: "imp-1", agent: "codex" });
+    c.capture({ body: "hi" });
+    await c.flush();
+    expect(calls[0]?.body).toMatchObject({ session: "imp-1", agent: "codex", turns: [{ body: "hi" }] });
+    const plain = fakeFetch();
+    const own = client(plain.fn, { session: "live-1" });
+    own.capture({ body: "hi" });
+    await own.flush();
+    expect(plain.calls[0]?.body).not.toHaveProperty("agent");
+  });
+
   it("sessionStart awaits recall and fetches presence in the background without rejecting", async () => {
     const { fn, calls } = fakeFetch((call) =>
       call.url.includes("/v1/presence") ? { status: 500, body: { error: "boom" } } : { status: 200, body: { items: [{ id: "i1" }], source: "kv" } },
