@@ -67,6 +67,25 @@ describe("MeshpointClient", () => {
     expect(calls).toHaveLength(1);
   });
 
+  it("sends hook health counts with the next capture and keeps them when it fails", async () => {
+    let status = 503;
+    const fn = vi.fn(async () => Response.json(status === 202 ? { accepted: 1 } : { error: "down" }, { status }));
+    const c = client(fn as unknown as typeof fetch, { flushIntervalMs: 1000, onError: () => undefined });
+    c.capture({ body: "one" });
+    c.hooks([{ harness: "claude-code", event: "stop", fired: 3, failed: 1, ms: 420 }]);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(fn).toHaveBeenCalledTimes(1);
+    status = 202;
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(fn).toHaveBeenCalledTimes(2);
+    const bodies = fn.mock.calls.map((call) => JSON.parse((call[1] as RequestInit).body as string));
+    expect(bodies[0].hooks).toEqual([{ harness: "claude-code", event: "stop", fired: 3, failed: 1, ms: 420 }]);
+    expect(bodies[1].hooks).toEqual(bodies[0].hooks);
+    c.capture({ body: "two" });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(JSON.parse((fn.mock.calls[2]![1] as RequestInit).body as string).hooks).toBeUndefined();
+  });
+
   it("sends the session id with each capture when given", async () => {
     const { fn, calls } = fakeFetch();
     const c = client(fn, { session: "sess-1" });

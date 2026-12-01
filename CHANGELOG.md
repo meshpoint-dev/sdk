@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0
+
+`MeshpointClient.hooks(stats)`: hook health counts (`HookStats`: harness, event, fired, failed, ms) attached to the next capture, kept for the next attempt when that capture fails.
+
 ## 1.6.0
 
 `Item.from_project`: set on items in an edit-time context answer when the item belongs to another project of the organization, which happens when one of its refs reads `<project>:<path>`.

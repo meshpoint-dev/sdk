@@ -109,6 +109,16 @@ export interface TurnInput {
   at?: number;
 }
 
+// Counts of one hook event since the previous report: how often it ran, how often the platform
+// was not reached in time (the hook then failed open), and the time spent in all runs.
+export interface HookStats {
+  harness: string;
+  event: string;
+  fired: number;
+  failed: number;
+  ms: number;
+}
+
 export interface Stats {
   items: number;
   checkpoints: number;

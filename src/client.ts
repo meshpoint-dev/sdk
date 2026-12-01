@@ -1,4 +1,4 @@
-import type { ContextResponse, ForkResult, ItemInput, Presence, RecallResponse, Sighting, Stats, TurnInput } from "./types.js";
+import type { ContextResponse, ForkResult, HookStats, ItemInput, Presence, RecallResponse, Sighting, Stats, TurnInput } from "./types.js";
 import { redact } from "./redact.js";
 
 export interface ClientOptions {
@@ -48,6 +48,7 @@ export class MeshpointClient {
 
   private buffer: TurnInput[] = [];
   private pendingCheckpoint: string | undefined;
+  private pendingHooks: HookStats[] | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private inflight: Promise<void> | undefined;
   private closed = false;
@@ -116,6 +117,12 @@ export class MeshpointClient {
     if (this.closed) throw new Error("client is closed");
     this.pendingCheckpoint = redact(body);
     this.armTimer();
+  }
+
+  // Hook health counts, attached to the next flush; a later call before the flush replaces them.
+  hooks(stats: HookStats[]): void {
+    if (this.closed) throw new Error("client is closed");
+    this.pendingHooks = stats;
   }
 
   // Sends buffered turns and any pending checkpoint. Flushes never overlap. On failure the turns
@@ -190,8 +197,10 @@ export class MeshpointClient {
     if (this.buffer.length === 0 && this.pendingCheckpoint === undefined) return;
     const turns = this.buffer;
     const checkpoint = this.pendingCheckpoint;
+    const hooks = this.pendingHooks;
     this.buffer = [];
     this.pendingCheckpoint = undefined;
+    this.pendingHooks = undefined;
     try {
       await this.request<unknown>("POST", "/v1/capture", {
         project: this.project,
@@ -200,10 +209,12 @@ export class MeshpointClient {
         ...(checkpoint === undefined ? {} : { checkpoint }),
         ...(this.session === undefined ? {} : { session: this.session }),
         ...(this.agent === undefined ? {} : { agent: this.agent }),
+        ...(hooks === undefined ? {} : { hooks }),
       });
     } catch (err) {
       this.buffer = [...turns, ...this.buffer];
       if (checkpoint !== undefined && this.pendingCheckpoint === undefined) this.pendingCheckpoint = checkpoint;
+      if (hooks !== undefined && this.pendingHooks === undefined) this.pendingHooks = hooks;
       const cap = this.flushMaxTurns * BUFFER_HARD_CAP_MULTIPLIER;
       if (this.buffer.length > cap) {
         const dropped = this.buffer.length - cap;
