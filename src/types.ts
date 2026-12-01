@@ -33,6 +33,8 @@ export interface Item {
   provenance: string;
   // Repo-relative paths named in the item and present when it was written.
   refs: string[];
+  // Set on edit-time context only: the project the item belongs to when it is not the one asked.
+  from_project?: string;
   // Repo-relative paths edited on the branch around the time the item was written.
   paths: string[];
   // HEAD when the item was written; empty when unknown.

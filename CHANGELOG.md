@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0
+
+`Item.from_project`: set on items in an edit-time context answer when the item belongs to another project of the organization, which happens when one of its refs reads `<project>:<path>`.
+
 ## 1.5.0
 
 `ClientOptions.agent`: the harness that produced the turns, sent with every capture when it differs from the token's agent. Imported transcripts keep their producing harness on the platform instead of the uploader's name.
