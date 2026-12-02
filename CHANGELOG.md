@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.0
+
+`HookStats.units`: an optional magnitude summed per event next to the run count (tokens injected for `inject`, items shown for `notice`), for the platform's memory usage report.
+
 ## 1.8.0
 
 `Check` type; `ItemInput.check` and `Item.check`: an optional `{glob, pattern}` rule the edit hook evaluates against the text about to be written to a matching file.

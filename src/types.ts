@@ -126,6 +126,9 @@ export interface HookStats {
   fired: number;
   failed: number;
   ms: number;
+  // A magnitude summed per event alongside the run count: tokens injected for `inject`, items
+  // shown for `notice`. Absent or 0 for events that only count runs.
+  units?: number;
 }
 
 export interface Stats {
