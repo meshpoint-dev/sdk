@@ -103,6 +103,12 @@ export interface Presence {
   updated_at: number;
 }
 
+// The organization's team principles block (the console's Team AGENTS.md), as last generated.
+export interface Principles {
+  markdown: string;
+  generated_at: number;
+}
+
 export interface RecallResponse {
   project: string;
   branch: string;
@@ -110,6 +116,9 @@ export interface RecallResponse {
   items: Item[];
   generated_at: number;
   source: "kv" | "do";
+  // Rides along on every recall of every project in the organization; null before the first generation.
+  // Absent from platforms older than this field.
+  principles?: Principles | null;
 }
 
 export interface TurnInput {
