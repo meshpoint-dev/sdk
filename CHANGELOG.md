@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.0
+
+`Check.block`: an optional flag an admin or owner sets so the edit hook denies a matching edit instead of warning. The platform refuses it from a member.
+
 ## 1.9.0
 
 `HookStats.units`: an optional magnitude summed per event next to the run count (tokens injected for `inject`, items shown for `notice`), for the platform's memory usage report.

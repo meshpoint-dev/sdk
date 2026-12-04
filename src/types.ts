@@ -73,6 +73,8 @@ export interface ItemInput {
 export interface Check {
   glob: string;
   pattern: string;
+  // Set by an admin or owner: the edit hook denies the edit instead of warning.
+  block?: boolean;
 }
 
 export type SightingResult = "verified" | "suspect" | "stale";
