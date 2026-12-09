@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.0
+
+`globToRegExp` and `matchesGlob`: the glob rules of convention checks, moved here from the CLI so the platform evaluates checks the same way.
+
 ## 1.11.0
 
 `Check.block`: an optional flag an admin or owner sets so the edit hook denies a matching edit instead of warning. The platform refuses it from a member.
