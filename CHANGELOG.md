@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.0
+
+`isCorrection` and `CORRECTION_PROMPT_CHARS`: the correction detector of the checkpoint nudge, moved here from the CLI so the platform marks the same prompts on session timelines and in correction proposals.
+
 ## 1.12.0
 
 `globToRegExp` and `matchesGlob`: the glob rules of convention checks, moved here from the CLI so the platform evaluates checks the same way.

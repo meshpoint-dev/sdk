@@ -3,5 +3,6 @@ export { ID_RE, projectIdFromRemote } from "./project.js";
 export type { Check, Checkpoint, ContextResponse, ForkResult, HookStats, Item, ItemInput, ItemState, Kind, Presence, Principles, RecallResponse, Sighting, SightingResult, Stats, TurnInput } from "./types.js";
 export { DECAY_KINDS, DECAY_MS, isExpired, KINDS, lastSeenAt } from "./types.js";
 export { globToRegExp, matchesGlob } from "./glob.js";
+export { CORRECTION_PROMPT_CHARS, isCorrection } from "./corrections.js";
 export { redact, REDACTED_PREFIX } from "./redact.js";
 export { BRANCH_ITEMS_MAX, consolidatePrompt, DISTILL_RULES, DISTILL_SYSTEM, EVIDENCE_CHARS, HEAD_CHARS, jsonBlock, parseMerged, parseProposed, parseProposedWith, renderTranscript, SESSION_ITEMS_MAX, sessionPrompt, TAIL_CHARS, type LiveItem, type MergedItem, type ProposedItem, type SessionMeta, type TranscriptLine } from "./distill.js";
