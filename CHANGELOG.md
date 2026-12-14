@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.14.0
+
+`Item.scope` (`"org"` on recall for items of the organization scope) and the constants `ORG_PROJECT` (`_org`) and `ORG_BRANCH` (`org`): the reserved project whose items reach every project's recall.
+
 ## 1.13.0
 
 `isCorrection` and `CORRECTION_PROMPT_CHARS`: the correction detector of the checkpoint nudge, moved here from the CLI so the platform marks the same prompts on session timelines and in correction proposals.

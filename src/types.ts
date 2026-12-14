@@ -11,6 +11,11 @@ export type ItemState = "ok" | "suspect" | "stale" | "dropped" | "superseded";
 
 // Session-level kinds leave recall once nobody has confirmed them for this long. Derived, not stored.
 export const DECAY_KINDS: readonly Kind[] = ["status", "todo"];
+
+// The organization scope: a reserved project and branch whose items reach every project's recall.
+// Admins and owners write it; it is never registered as a project or counted against a plan.
+export const ORG_PROJECT = "_org";
+export const ORG_BRANCH = "org";
 export const DECAY_MS = 30 * 86_400_000;
 
 export function lastSeenAt(item: Pick<Item, "created_at" | "verified_at" | "confirmed_at">): number {
@@ -35,6 +40,8 @@ export interface Item {
   refs: string[];
   // Set on edit-time context only: the project the item belongs to when it is not the one asked.
   from_project?: string;
+  // Set on recall: the item belongs to the organization scope and applies in every project.
+  scope?: "org";
   // Repo-relative paths edited on the branch around the time the item was written.
   paths: string[];
   // HEAD when the item was written; empty when unknown.
