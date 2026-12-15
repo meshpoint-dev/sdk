@@ -1,4 +1,4 @@
-import type { ContextResponse, ForkResult, HookStats, ItemInput, Presence, RecallResponse, Sighting, Stats, TurnInput } from "./types.js";
+import type { PutResult, ContextResponse, ForkResult, HookStats, ItemInput, Presence, RecallResponse, Sighting, Stats, TurnInput } from "./types.js";
 import { redact } from "./redact.js";
 
 export interface ClientOptions {
@@ -139,9 +139,9 @@ export class MeshpointClient {
     return this.request<unknown>("POST", "/v1/presence", { project: this.project, branch: this.branch, paths }).then(() => undefined);
   }
 
-  putItems(items: ItemInput[]): Promise<{ count: number; superseded: number }> {
+  putItems(items: ItemInput[]): Promise<PutResult> {
     const clean = items.map((i) => ({ ...i, title: redact(i.title), body: redact(i.body) }));
-    return this.request<{ count: number; superseded: number }>("POST", "/v1/items", { project: this.project, branch: this.branch, items: clean });
+    return this.request<PutResult>("POST", "/v1/items", { project: this.project, branch: this.branch, items: clean });
   }
 
   retract(id: string): Promise<{ found: boolean }> {

@@ -58,6 +58,19 @@ export interface Item {
   check?: Check;
 }
 
+// The answer to a write. `superseded_ids` names the items the new ones replaced. When the project
+// reviews members' writes, or an item carries a check, a member's items are held: `held` counts
+// them, `proposal` and `url` point at the pending proposal, `reason` says why.
+export interface PutResult {
+  count: number;
+  superseded: number;
+  superseded_ids?: string[];
+  held?: number;
+  proposal?: string;
+  url?: string;
+  reason?: string;
+}
+
 export interface ItemInput {
   id: string;
   kind: Kind;
