@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.16.0
+
+`PutResult.held_ids`: the ids of the items a write held for review, so a receipt can tell them from the ones written.
+
 ## 1.15.2
 
 Exports `PutResult`. 1.15.0 and 1.15.1 carried the type on `putItems` without the export.

@@ -66,6 +66,7 @@ export interface PutResult {
   superseded: number;
   superseded_ids?: string[];
   held?: number;
+  held_ids?: string[];
   proposal?: string;
   url?: string;
   reason?: string;
