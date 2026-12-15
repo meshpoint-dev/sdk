@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.17.0
+
+`Item.pending`: on `GET /v1/context`, a write held for review that names the file comes back as an item with the proposal id in `pending`, so the edit notice can say the file has knowledge waiting for an admin or owner.
+
 ## 1.16.0
 
 `PutResult.held_ids`: the ids of the items a write held for review, so a receipt can tell them from the ones written.

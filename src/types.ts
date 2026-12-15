@@ -42,6 +42,8 @@ export interface Item {
   from_project?: string;
   // Set on recall: the item belongs to the organization scope and applies in every project.
   scope?: "org";
+  // Set on edit-time context only: the item waits in this import proposal for an admin or owner.
+  pending?: string;
   // Repo-relative paths edited on the branch around the time the item was written.
   paths: string[];
   // HEAD when the item was written; empty when unknown.
