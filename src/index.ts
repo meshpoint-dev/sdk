@@ -1,6 +1,6 @@
 export { MeshpointClient, MeshpointError, type ClientOptions } from "./client.js";
 export { ID_RE, projectIdFromRemote } from "./project.js";
-export type { Check, Checkpoint, ContextResponse, ForkResult, HookStats, Item, ItemInput, ItemState, Kind, Presence, Principles, RecallResponse, Sighting, SightingResult, Stats, TurnInput } from "./types.js";
+export type { Check, Checkpoint, ContextResponse, ForkResult, HookStats, Item, ItemInput, ItemState, Kind, Presence, Principles, PutResult, RecallResponse, Sighting, SightingResult, Stats, TurnInput } from "./types.js";
 export { DECAY_KINDS, DECAY_MS, isExpired, KINDS, lastSeenAt, ORG_BRANCH, ORG_PROJECT } from "./types.js";
 export { globToRegExp, matchesGlob } from "./glob.js";
 export { CORRECTION_PROMPT_CHARS, isCorrection } from "./corrections.js";

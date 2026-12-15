@@ -1,4 +1,4 @@
-import type { PutResult, ContextResponse, ForkResult, HookStats, ItemInput, Presence, RecallResponse, Sighting, Stats, TurnInput } from "./types.js";
+import type { ContextResponse, ForkResult, HookStats, ItemInput, Presence, PutResult, RecallResponse, Sighting, Stats, TurnInput } from "./types.js";
 import { redact } from "./redact.js";
 
 export interface ClientOptions {

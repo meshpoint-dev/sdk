@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.15.2
+
+Exports `PutResult`. 1.15.0 and 1.15.1 carried the type on `putItems` without the export.
+
+## 1.15.0
+
+`PutResult`: `putItems` answers `superseded_ids`, and, when a member's items are held for review, `held`, `proposal`, `url` and `reason`.
+
 ## 1.14.0
 
 `Item.scope` (`"org"` on recall for items of the organization scope) and the constants `ORG_PROJECT` (`_org`) and `ORG_BRANCH` (`org`): the reserved project whose items reach every project's recall.
