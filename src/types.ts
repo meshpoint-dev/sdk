@@ -16,6 +16,13 @@ export const DECAY_KINDS: readonly Kind[] = ["status", "todo"];
 // Admins and owners write it; it is never registered as a project or counted against a plan.
 export const ORG_PROJECT = "_org";
 export const ORG_BRANCH = "org";
+
+// Upstream memory: a reserved project whose branches are npm package names. An item there carries a
+// semver range and reaches the recall of every project whose lockfile resolves the package to a
+// version in the range. Admins and owners write it; it is no project and counts against no plan.
+export const UPSTREAM_PROJECT = "_upstream";
+// Most dependencies one recall may name.
+export const PACKAGES_MAX = 300;
 export const DECAY_MS = 30 * 86_400_000;
 
 export function lastSeenAt(item: Pick<Item, "created_at" | "verified_at" | "confirmed_at">): number {
@@ -40,8 +47,13 @@ export interface Item {
   refs: string[];
   // Set on edit-time context only: the project the item belongs to when it is not the one asked.
   from_project?: string;
-  // Set on recall: the item belongs to the organization scope and applies in every project.
-  scope?: "org";
+  // Set on recall: the item belongs to the organization scope and applies in every project, or to
+  // upstream memory and applies because the project depends on the package it names.
+  scope?: "org" | "upstream";
+  // Upstream items only: the semver range of the package the item holds for. Empty: every version.
+  range?: string;
+  // Set on recall for upstream items: the dependency that matched, as `name@version`.
+  package?: string;
   // Set on edit-time context only: the item waits in this import proposal for an admin or owner.
   pending?: string;
   // Repo-relative paths edited on the branch around the time the item was written.
@@ -89,6 +101,8 @@ export interface ItemInput {
   // Full ids of items this one replaces; the platform marks them superseded.
   supersedes?: string[];
   check?: Check;
+  // Upstream items only (project `_upstream`): the semver range the item holds for. Empty: every version.
+  range?: string;
 }
 
 // A rule the edit hook evaluates: a change to a file matching `glob` whose new text matches

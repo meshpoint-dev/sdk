@@ -1,4 +1,4 @@
-import type { ContextResponse, ForkResult, HookStats, ItemInput, Presence, PutResult, RecallResponse, Sighting, Stats, TurnInput } from "./types.js";
+import { PACKAGES_MAX, type ContextResponse, type ForkResult, type HookStats, type ItemInput, type Presence, type PutResult, type RecallResponse, type Sighting, type Stats, type TurnInput } from "./types.js";
 import { redact } from "./redact.js";
 
 export interface ClientOptions {
@@ -66,11 +66,13 @@ export class MeshpointClient {
     this.onError = opts.onError ?? (() => undefined);
   }
 
-  // Items for the session-start inject. Served from the edge unless `fresh` is set.
-  recall(opts: { budget?: number; fresh?: boolean } = {}): Promise<RecallResponse> {
+  // Items for the session-start inject. Served from the edge unless `fresh` is set. `packages` names
+  // the checkout's direct dependencies as `name@version`; upstream items matching them ride along.
+  recall(opts: { budget?: number; fresh?: boolean; packages?: string[] } = {}): Promise<RecallResponse> {
     const q = new URLSearchParams({ project: this.project, branch: this.branch });
     if (opts.budget !== undefined) q.set("budget", String(opts.budget));
     if (opts.fresh) q.set("fresh", "1");
+    if (opts.packages && opts.packages.length > 0) q.set("packages", opts.packages.slice(0, PACKAGES_MAX).join(","));
     return this.request<RecallResponse>("GET", `/v1/recall?${q}`);
   }
 
@@ -91,7 +93,7 @@ export class MeshpointClient {
 
   // Recall is awaited; presence comes from the origin and is fetched in the background so a far
   // origin never delays the inject. The presence promise never rejects: failures go to onError.
-  async sessionStart(opts: { budget?: number } = {}): Promise<{ recall: RecallResponse; presence: Promise<Presence[]> }> {
+  async sessionStart(opts: { budget?: number; packages?: string[] } = {}): Promise<{ recall: RecallResponse; presence: Promise<Presence[]> }> {
     const presence = this.presence().catch((err: unknown) => {
       this.onError(toError(err));
       return [] as Presence[];

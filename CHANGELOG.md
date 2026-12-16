@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.18.0
+
+Upstream memory. `UPSTREAM_PROJECT` (`_upstream`) and `PACKAGES_MAX`; `recall()` and `sessionStart()` take `packages` (`name@version` per direct dependency) and the response carries matching upstream items with `scope: "upstream"`, `range` and `package`. `ItemInput.range` for writes to `_upstream`.
+
 ## 1.17.0
 
 `Item.pending`: on `GET /v1/context`, a write held for review that names the file comes back as an item with the proposal id in `pending`, so the edit notice can say the file has knowledge waiting for an admin or owner.
