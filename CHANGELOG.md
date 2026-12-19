@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.19.0
+
+Anchors. `Anchor` (`{path, text?, lines?}`) and `Item.anchors`: quotes from the item's referenced files that pin it to the code it describes; `ItemInput.anchors` on writes; `ANCHORS_PER_REF_MAX` and `ANCHOR_TEXT_MAX`. `Sighting.note` carries why a checkout found an item stale or suspect, and `verify()` takes the session id so the platform can count the sessions that saw an item stale.
+
 ## 1.18.0
 
 Upstream memory. `UPSTREAM_PROJECT` (`_upstream`) and `PACKAGES_MAX`; `recall()` and `sessionStart()` take `packages` (`name@version` per direct dependency) and the response carries matching upstream items with `scope: "upstream"`, `range` and `package`. `ItemInput.range` for writes to `_upstream`.

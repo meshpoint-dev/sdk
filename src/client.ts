@@ -150,9 +150,10 @@ export class MeshpointClient {
     return this.request<{ found: boolean }>("POST", "/v1/retract", { project: this.project, id }, [202, 404]);
   }
 
-  // Verification results from this checkout; the platform adjusts confirmations and state.
-  verify(sightings: Sighting[]): Promise<{ applied: number }> {
-    return this.request<{ applied: number }>("POST", "/v1/items/verify", { project: this.project, sightings });
+  // Verification results from this checkout; the platform adjusts confirmations and state. The
+  // session id lets it count how many sessions saw an item stale.
+  verify(sightings: Sighting[], session?: string): Promise<{ applied: number }> {
+    return this.request<{ applied: number }>("POST", "/v1/items/verify", { project: this.project, sightings, ...(session ? { session } : {}) });
   }
 
   confirm(id: string): Promise<{ found: boolean }> {

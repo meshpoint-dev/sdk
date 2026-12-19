@@ -4,9 +4,10 @@ export type Kind = "fact" | "decision" | "gotcha" | "convention" | "status" | "t
 
 export const KINDS: readonly Kind[] = ["fact", "decision", "gotcha", "convention", "status", "todo"];
 
-// Verification state: `ok` is unverified or verified, `suspect` means a referenced path changed after
-// the item was written, `stale` means a referenced path is gone, `dropped` means enough users saw it
-// stale that recall skips it (it stays in storage and in the console).
+// Verification state: `ok` is unverified or verified, `suspect` means the code the item quotes moved
+// or its line changed after the item was written, `stale` means the quoted text or a referenced path
+// is gone, `dropped` means enough users saw it stale that recall skips it (it stays in storage and in
+// the console).
 export type ItemState = "ok" | "suspect" | "stale" | "dropped" | "superseded";
 
 // Session-level kinds leave recall once nobody has confirmed them for this long. Derived, not stored.
@@ -33,6 +34,19 @@ export function isExpired(item: Pick<Item, "kind" | "created_at" | "verified_at"
   return DECAY_KINDS.includes(item.kind) && now - lastSeenAt(item) > DECAY_MS;
 }
 
+// A short quote from a referenced file that pins the item to the code it describes. The CLI marks the
+// item stale when the text is gone from the file and `?` when the line holding it changed after the
+// item was written. An anchor with `lines` and no `text` pins a line range instead (`path:L10-L20`).
+export interface Anchor {
+  path: string;
+  text?: string;
+  // 1-based, inclusive.
+  lines?: [number, number];
+}
+
+export const ANCHORS_PER_REF_MAX = 3;
+export const ANCHOR_TEXT_MAX = 200;
+
 export interface Item {
   id: string;
   branch: string;
@@ -45,6 +59,8 @@ export interface Item {
   provenance: string;
   // Repo-relative paths named in the item and present when it was written.
   refs: string[];
+  // Quotes from those files that pin the item; absent on items written before anchors existed.
+  anchors?: Anchor[];
   // Set on edit-time context only: the project the item belongs to when it is not the one asked.
   from_project?: string;
   // Set on recall: the item belongs to the organization scope and applies in every project, or to
@@ -95,6 +111,7 @@ export interface ItemInput {
   confirmations?: number;
   provenance?: string;
   refs?: string[];
+  anchors?: Anchor[];
   paths?: string[];
   commit_sha?: string;
   key?: string;
@@ -116,11 +133,13 @@ export interface Check {
 
 export type SightingResult = "verified" | "suspect" | "stale";
 
-// One checkout's verdict on one item: every ref present and untouched since the item (verified),
-// present but changed since (suspect), or missing (stale).
+// One checkout's verdict on one item: anchors present on unchanged lines (verified), a line that
+// holds an anchor changed since the item or its file moved (suspect), or an anchor or a ref gone
+// (stale). `note` says which, for the console.
 export interface Sighting {
   id: string;
   result: SightingResult;
+  note?: string;
 }
 
 // Edit-time context for one file: items on the branch that name it, and others on it right now.
