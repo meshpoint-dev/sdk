@@ -86,6 +86,9 @@ export interface Item {
   // Last explicit confirmation; verified sightings update verified_at.
   confirmed_at: number;
   check?: Check;
+  // A glob of the files the item holds for. The edit hook shows the item before a write to a
+  // matching file, with no pattern to match: the rule is read at the point of action.
+  applies?: string;
 }
 
 // The answer to a write. `superseded_ids` names the items the new ones replaced. When the project
@@ -118,6 +121,8 @@ export interface ItemInput {
   // Full ids of items this one replaces; the platform marks them superseded.
   supersedes?: string[];
   check?: Check;
+  // Glob of the files the item applies to; the edit hook shows it before a write to one of them.
+  applies?: string;
   // Upstream items only (project `_upstream`): the semver range the item holds for. Empty: every version.
   range?: string;
 }

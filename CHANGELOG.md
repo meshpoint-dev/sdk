@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.21.0
+
+`Item.applies` and `ItemInput.applies`: a glob of the files an item holds for. The edit hook shows such an item before a write to a matching file, with nothing to pattern-match; a rule is read at the point of action instead of only at session start.
+
 ## 1.20.0
 
 `confirm(id, pin?)`: a confirmation may carry `{commit_sha, anchors}`, the item's pins as of the confirming checkout; the platform stores them in place of the old ones, so an item whose quoted line changed is judged from the new line once someone confirms it still holds.
