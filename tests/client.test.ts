@@ -177,6 +177,7 @@ describe("MeshpointClient", () => {
     await c.context("src/auth.ts");
     expect(await c.verify([{ id: "i1", result: "verified" }, { id: "i2", result: "stale" }])).toEqual({ applied: 2 });
     expect(await c.confirm("i1")).toEqual({ found: true });
+    expect(await c.confirm("i2", { commit_sha: "a".repeat(40), anchors: [{ path: "src/a.ts", text: "foo" }] })).toEqual({ found: true });
     expect(await c.restore("i1")).toEqual({ found: true });
     expect(calls.map((x) => x.url.replace("https://api.test", ""))).toEqual([
       "/v1/presence?project=github.com--acme--web&branch=master",
@@ -184,10 +185,12 @@ describe("MeshpointClient", () => {
       "/v1/context?project=github.com--acme--web&branch=master&path=src%2Fauth.ts",
       "/v1/items/verify",
       "/v1/items/confirm",
+      "/v1/items/confirm",
       "/v1/items/restore",
     ]);
     expect(calls[3]?.body).toEqual({ project: "github.com--acme--web", sightings: [{ id: "i1", result: "verified" }, { id: "i2", result: "stale" }] });
     expect(calls[4]?.body).toEqual({ project: "github.com--acme--web", id: "i1" });
+    expect(calls[5]?.body).toEqual({ project: "github.com--acme--web", id: "i2", commit_sha: "a".repeat(40), anchors: [{ path: "src/a.ts", text: "foo" }] });
   });
 
   it("retract treats 404 as not found instead of throwing", async () => {

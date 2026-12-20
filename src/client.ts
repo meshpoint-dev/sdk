@@ -1,4 +1,4 @@
-import { PACKAGES_MAX, type ContextResponse, type ForkResult, type HookStats, type ItemInput, type Presence, type PutResult, type RecallResponse, type Sighting, type Stats, type TurnInput } from "./types.js";
+import { PACKAGES_MAX, type Anchor, type ContextResponse, type ForkResult, type HookStats, type ItemInput, type Presence, type PutResult, type RecallResponse, type Sighting, type Stats, type TurnInput } from "./types.js";
 import { redact } from "./redact.js";
 
 export interface ClientOptions {
@@ -156,8 +156,10 @@ export class MeshpointClient {
     return this.request<{ applied: number }>("POST", "/v1/items/verify", { project: this.project, sightings, ...(session ? { session } : {}) });
   }
 
-  confirm(id: string): Promise<{ found: boolean }> {
-    return this.request<{ found: boolean }>("POST", "/v1/items/confirm", { project: this.project, id }, [202, 404]);
+  // A confirm with a pin says the item holds at this commit: the platform replaces the item's
+  // anchors and commit, so later checkouts judge it from here and a changed-line mark clears.
+  confirm(id: string, pin?: { commit_sha: string; anchors: Anchor[] }): Promise<{ found: boolean }> {
+    return this.request<{ found: boolean }>("POST", "/v1/items/confirm", { project: this.project, id, ...(pin ?? {}) }, [202, 404]);
   }
 
   // Admin action: clears a stale or dropped state so the item returns to recall.

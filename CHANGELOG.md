@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.20.0
+
+`confirm(id, pin?)`: a confirmation may carry `{commit_sha, anchors}`, the item's pins as of the confirming checkout; the platform stores them in place of the old ones, so an item whose quoted line changed is judged from the new line once someone confirms it still holds.
+
 ## 1.19.0
 
 Anchors. `Anchor` (`{path, text?, lines?}`) and `Item.anchors`: quotes from the item's referenced files that pin it to the code it describes; `ItemInput.anchors` on writes; `ANCHORS_PER_REF_MAX` and `ANCHOR_TEXT_MAX`. `Sighting.note` carries why a checkout found an item stale or suspect, and `verify()` takes the session id so the platform can count the sessions that saw an item stale.

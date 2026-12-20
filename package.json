@@ -1,6 +1,6 @@
 {
   "name": "@meshpoint/sdk",
-  "version": "1.19.0",
+  "version": "1.20.0",
   "description": "Meshpoint client: shared agent memory for developer teams",
   "keywords": [
     "meshpoint",
