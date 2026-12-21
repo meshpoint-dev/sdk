@@ -29,6 +29,14 @@ describe("isCorrection", () => {
       "I never approved a design direction",
       "did you accidentally open console.meshpoint.dev?",
       "that is not what I asked for",
+      "stop",
+      "stop doing that, I said the other file",
+      "bro it is STILL loading on my phone",
+      "still nested, try the later build",
+      "where can I find #2? 3. should be 4. singular not plural",
+      "the dropdown looks bad and we should be theming all menus with the ui kit",
+      "go ahead, include the account layout, and re-work the draft, it should be more concise, it is very sloppy",
+      "no I did not change it recently, the old secret has always been the same",
     ]) {
       expect(isCorrection(p), p).toBe(true);
     }
@@ -51,6 +59,16 @@ describe("isCorrection", () => {
       "Your response above was stopped by a safety classifier — this is not a tool or API error.",
       `no ${"x".repeat(400)}`,
       "",
+      // Measured false positives, 2026-12-21: tasks and questions that carry a pattern word.
+      "stop the typesense container",
+      "need to make a plan to move the market date (they had to cancel because of weather) to the following week and all the reservations with it",
+      "Lets talk thru next steps on the email migration, what do we still need to do there? is there a task for it",
+      "We need to assess and determine why the filter is still working on the home network for ios devices",
+      "quick fix another issue in prod while I test this: weekend dates should not be available for reservation yet",
+      "is pr #23 still needed",
+      "it is the intended grace period end, is it still desirable to have these continually failing? do not change anything",
+      "it accidentally locked, is the backup interrupted or continuing",
+      "I kind of feel like we should have gone with a framework? grill me",
     ]) {
       expect(isCorrection(p), p).toBe(false);
     }

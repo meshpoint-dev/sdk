@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.24.0
+
+`isCorrection` tightened against a labeled sample of 57 flagged prompts from six weeks of real sessions (44 corrections, 13 tasks or questions; precision 77%). A prompt that opens as a task ("we need to", "lets", "can you", "please", "quick fix") is not a correction unless an opener matches; "still" inside a question ("is it still needed?") does not count; "should have" is dropped; "accidentally" needs "you" in the same clause; "stop" counts alone or aimed at the agent's action, not "stop the container". Same sample after: 44 corrections kept, 4 false positives, precision 92%.
+
 ## 1.23.0
 
 Personal memory: `ME_PROJECT` (`_me`) and `ME_BRANCH` (`me`), the reserved project whose items are one member's own and reach their recall in every project. `Item.scope` gains `"me"`.
