@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.0
+
+Personal memory: `ME_PROJECT` (`_me`) and `ME_BRANCH` (`me`), the reserved project whose items are one member's own and reach their recall in every project. `Item.scope` gains `"me"`.
+
 ## 1.22.0
 
 `HookStats.items`: per-item counts sent with the hook counts, by item id. The CLI reports how often each item was shown at an edit (`notice`) and how often each check fired (`check`), so the platform can price an item and propose the retirement of a check that never fires.

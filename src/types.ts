@@ -22,6 +22,12 @@ export const ORG_BRANCH = "org";
 // semver range and reaches the recall of every project whose lockfile resolves the package to a
 // version in the range. Admins and owners write it; it is no project and counts against no plan.
 export const UPSTREAM_PROJECT = "_upstream";
+
+// Personal memory: a reserved project whose items are one member's own, about how they work. They
+// reach that member's recall in every project and harness and nobody else's. Every member writes
+// their own; it is no project and counts against no plan. The branch is always `me`.
+export const ME_PROJECT = "_me";
+export const ME_BRANCH = "me";
 // Most dependencies one recall may name.
 export const PACKAGES_MAX = 300;
 export const DECAY_MS = 30 * 86_400_000;
@@ -63,9 +69,10 @@ export interface Item {
   anchors?: Anchor[];
   // Set on edit-time context only: the project the item belongs to when it is not the one asked.
   from_project?: string;
-  // Set on recall: the item belongs to the organization scope and applies in every project, or to
-  // upstream memory and applies because the project depends on the package it names.
-  scope?: "org" | "upstream";
+  // Set on recall: the item belongs to the organization scope and applies in every project, to
+  // upstream memory and applies because the project depends on the package it names, or to the
+  // caller's personal memory and applies wherever they work.
+  scope?: "org" | "upstream" | "me";
   // Upstream items only: the semver range of the package the item holds for. Empty: every version.
   range?: string;
   // Set on recall for upstream items: the dependency that matched, as `name@version`.
