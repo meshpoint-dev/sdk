@@ -168,6 +168,7 @@ describe("MeshpointClient", () => {
     const { fn, calls } = fakeFetch((call) => {
       if (call.url.includes("/v1/presence")) return { status: 200, body: { presence: [{ agent: "a" }] } };
       if (call.url.includes("/v1/context")) return { status: 200, body: { items: [], presence: [] } };
+      if (call.url.includes("/v1/items?")) return { status: 200, body: { items: [{ id: "i9", branch: "feat" }] } };
       if (call.url.endsWith("/v1/items/verify")) return { status: 202, body: { applied: 2 } };
       return { status: 202, body: { found: true } };
     });
@@ -179,6 +180,8 @@ describe("MeshpointClient", () => {
     expect(await c.confirm("i1")).toEqual({ found: true });
     expect(await c.confirm("i2", { commit_sha: "a".repeat(40), anchors: [{ path: "src/a.ts", text: "foo" }] })).toEqual({ found: true });
     expect(await c.restore("i1")).toEqual({ found: true });
+    await c.listItems();
+    expect((await c.listItems({ all: true, retracted: true, limit: 5 })).items).toEqual([{ id: "i9", branch: "feat" }]);
     expect(calls.map((x) => x.url.replace("https://api.test", ""))).toEqual([
       "/v1/presence?project=github.com--acme--web&branch=master",
       "/v1/presence?project=github.com--acme--web&all=1",
@@ -187,6 +190,8 @@ describe("MeshpointClient", () => {
       "/v1/items/confirm",
       "/v1/items/confirm",
       "/v1/items/restore",
+      "/v1/items?project=github.com--acme--web&branch=master",
+      "/v1/items?project=github.com--acme--web&all=1&retracted=1&limit=5",
     ]);
     expect(calls[3]?.body).toEqual({ project: "github.com--acme--web", sightings: [{ id: "i1", result: "verified" }, { id: "i2", result: "stale" }] });
     expect(calls[4]?.body).toEqual({ project: "github.com--acme--web", id: "i1" });

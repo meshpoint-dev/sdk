@@ -1,4 +1,4 @@
-import { PACKAGES_MAX, type Anchor, type ContextResponse, type ForkResult, type HookStats, type ItemInput, type Presence, type PutResult, type RecallResponse, type Sighting, type Stats, type TurnInput } from "./types.js";
+import { PACKAGES_MAX, type Anchor, type ContextResponse, type ForkResult, type HookStats, type Item, type ItemInput, type Presence, type PutResult, type RecallResponse, type Sighting, type Stats, type TurnInput } from "./types.js";
 import { redact } from "./redact.js";
 
 export interface ClientOptions {
@@ -74,6 +74,17 @@ export class MeshpointClient {
     if (opts.fresh) q.set("fresh", "1");
     if (opts.packages && opts.packages.length > 0) q.set("packages", opts.packages.slice(0, PACKAGES_MAX).join(","));
     return this.request<RecallResponse>("GET", `/v1/recall?${q}`);
+  }
+
+  // The branch's items as stored (no budget, no org or personal items), or every branch's with
+  // `all`, each item carrying its branch: how a client resolves an id it saw on another branch.
+  listItems(opts: { all?: boolean; retracted?: boolean; limit?: number } = {}): Promise<{ items: Item[] }> {
+    const q = new URLSearchParams({ project: this.project });
+    if (opts.all) q.set("all", "1");
+    else q.set("branch", this.branch);
+    if (opts.retracted) q.set("retracted", "1");
+    if (opts.limit !== undefined) q.set("limit", String(opts.limit));
+    return this.request<{ items: Item[] }>("GET", `/v1/items?${q}`);
   }
 
   // Live agents on this branch, or on every branch of the project with `all`.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.25.0
+
+`MeshpointClient.listItems({ all, retracted, limit })` reads `GET /v1/items`: the branch's stored items, or with `all` every branch's, each item carrying its branch. The CLI uses it to resolve an id prefix the agent saw on another branch before retracting (2026-12-21).
+
 ## 1.24.0
 
 `isCorrection` tightened against a labeled sample of 57 flagged prompts from six weeks of real sessions (44 corrections, 13 tasks or questions; precision 77%). A prompt that opens as a task ("we need to", "lets", "can you", "please", "quick fix") is not a correction unless an opener matches; "still" inside a question ("is it still needed?") does not count; "should have" is dropped; "accidentally" needs "you" in the same clause; "stop" counts alone or aimed at the agent's action, not "stop the container". Same sample after: 44 corrections kept, 4 false positives, precision 92%.
