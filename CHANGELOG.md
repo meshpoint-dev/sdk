@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.22.0
+
+`HookStats.items`: per-item counts sent with the hook counts, by item id. The CLI reports how often each item was shown at an edit (`notice`) and how often each check fired (`check`), so the platform can price an item and propose the retirement of a check that never fires.
+
 ## 1.21.0
 
 `Item.applies` and `ItemInput.applies`: a glob of the files an item holds for. The edit hook shows such an item before a write to a matching file, with nothing to pattern-match; a rule is read at the point of action instead of only at session start.

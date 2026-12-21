@@ -201,6 +201,9 @@ export interface HookStats {
   // A magnitude summed per event alongside the run count: tokens injected for `inject`, items
   // shown for `notice`. Absent or 0 for events that only count runs.
   units?: number;
+  // Per-item counts for this event: how often each item was shown at an edit (`notice`) or how
+  // often its check fired (`check`), by item id. Absent for events that do not concern one item.
+  items?: Record<string, number>;
 }
 
 export interface Stats {
