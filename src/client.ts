@@ -1,4 +1,4 @@
-import { PACKAGES_MAX, type Anchor, type ContextResponse, type ForkResult, type HookStats, type Item, type ItemInput, type Presence, type PutResult, type RecallResponse, type Sighting, type Stats, type TurnInput } from "./types.js";
+import { PACKAGES_MAX, type Anchor, type ContextResponse, type ForkResult, type HookStats, type Item, type ItemInput, type Presence, type PresenceState, type PutResult, type RecallResponse, type Sighting, type Stats, type TurnInput } from "./types.js";
 import { redact } from "./redact.js";
 
 export interface ClientOptions {
@@ -148,8 +148,13 @@ export class MeshpointClient {
     return this.inflight;
   }
 
-  setPresence(paths: string[]): Promise<void> {
-    return this.request<unknown>("POST", "/v1/presence", { project: this.project, branch: this.branch, paths }).then(() => undefined);
+  setPresence(paths: string[], state?: PresenceState): Promise<void> {
+    return this.request<unknown>("POST", "/v1/presence", { project: this.project, branch: this.branch, paths, ...(state ? { state } : {}) }).then(() => undefined);
+  }
+
+  // The session's live state without touching its files; the platform keeps the paths it has.
+  setState(state: PresenceState): Promise<void> {
+    return this.request<unknown>("POST", "/v1/presence", { project: this.project, branch: this.branch, state }).then(() => undefined);
   }
 
   putItems(items: ItemInput[]): Promise<PutResult> {

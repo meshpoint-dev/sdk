@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.27.0
+
+`Presence.state` (`working`, `idle` or `blocked`) and `Presence.since`: what a teammate's agent is doing now and since when, as its harness reported. `setPresence(paths, state?)` takes the state; `setState(state)` sends it alone and keeps the files (2026-12-21).
+
 ## 1.26.0
 
 `Item.state_note`: why the platform holds an item stale or suspect, as recall and the items list already sent it. New reason: `reverted by owner/repo#13`, set by the GitHub App when a merged pull request reverts the change the item was written on (2026-12-21).

@@ -169,12 +169,19 @@ export interface Checkpoint {
   created_at: number;
 }
 
+// What an agent's session is doing, as its harness last reported: working (a turn is in progress),
+// idle (waiting for its user), blocked (waiting on a permission prompt).
+export type PresenceState = "working" | "idle" | "blocked";
+
 export interface Presence {
   agent: string;
   user: string;
   branch: string;
   paths: string[];
   updated_at: number;
+  state: PresenceState;
+  // When the current state began.
+  since: number;
 }
 
 // The organization's team principles block (the console's Team AGENTS.md), as last generated.
