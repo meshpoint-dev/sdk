@@ -263,9 +263,109 @@ export interface Message {
   read_at: number | null;
   // The personal-memory todo the message became when no session took it within a day.
   todo_id: string | null;
+  // A session handoff offer: the handoff id, and the recipient's machine it is for when the sender
+  // named one. Absent from platforms older than handoffs.
+  handoff?: string | null;
+  target_machine?: string | null;
 }
 
 export const MESSAGE_TEXT_MAX = 2000;
+
+// Session handoff: one member's live agent session moved to a teammate or another machine. The CLI
+// packs the harness transcript, the commits not on origin and the tracked diff into one bundle,
+// encrypts it with a key only the platform holds sealed, and uploads the ciphertext; the recipient
+// takes the offer, gets the key once, downloads and lands the session.
+export type HandoffState = "pending" | "offered" | "taken" | "kept" | "expired";
+
+export interface HandoffSummary {
+  // The sender's one-line description of where the work stands.
+  title: string;
+  commits: number;
+  files: number;
+  untracked: number;
+  head: string;
+  base: string;
+  transcript: boolean;
+}
+
+export interface Handoff {
+  id: string;
+  from: string;
+  from_handle: string;
+  from_agent: string;
+  from_session: string;
+  from_machine: string;
+  to: string;
+  to_handle: string;
+  // Empty unless the sender aimed the offer at one of the recipient's machines.
+  to_machine: string;
+  project: string;
+  branch: string;
+  harness: string;
+  summary: HandoffSummary;
+  size: number;
+  state: HandoffState;
+  created_at: number;
+  offered_at: number | null;
+  taken_at: number | null;
+  taken_agent: string | null;
+  taken_session: string | null;
+  taken_machine: string | null;
+  // Set when the sender forked the session locally and went on.
+  continued_at: number | null;
+  downloaded_at: number | null;
+  message_id: string | null;
+}
+
+export const HANDOFF_MAX_BYTES = 50 * 1024 * 1024;
+
+export interface HandoffCreate {
+  // `@alice`, `alice/m5`, `@me/m5`.
+  to: string;
+  harness: string;
+  session: string;
+  machine?: string;
+  summary: HandoffSummary;
+  size: number;
+  // The bundle's AES-256-GCM key, 32 bytes base64url; the platform keeps it sealed.
+  key: string;
+}
+
+export interface HandoffTake {
+  handoff: Handoff;
+  key: string;
+  // Path of the bundle download, relative to the base URL.
+  bundle: string;
+  claims_moved: number;
+}
+
+// One member's live session as the fleet view shows it.
+export interface FleetSession {
+  session: string;
+  agent: string;
+  project: string;
+  branch: string;
+  at: number;
+  machine?: string;
+  harness?: string;
+  state?: string;
+  pane?: string;
+}
+
+export interface FleetMember {
+  user: string;
+  handle: string;
+  name: string | null;
+  sessions: FleetSession[];
+  machines: Array<{ label: string; agent: string; last_seen: number }>;
+}
+
+export interface Fleet {
+  now: number;
+  members: FleetMember[];
+  offers: Handoff[];
+  claims: Array<Claim & { project: string }>;
+}
 
 export interface InboxFetch {
   messages: Message[];

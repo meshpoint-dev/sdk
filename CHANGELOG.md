@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.31.0
+
+Session handoff. `handoffCreate(input)` announces a bundle (recipient `@alice`, `alice/m5` or `@me/m5`, the harness, the session, a `HandoffSummary`, the size and the bundle key); `handoffUpload(id, bytes)` sends the ciphertext; `handoff(id)`, `handoffs({project, state, all})` read; the recipient's `handoffTake(id, {session, machine})` gets the key once (`HandoffTake`, with the claims moved) and `handoffBundle(id)` names the download; the sender's `handoffKeep(id)` withdraws an untaken offer and `handoffContinue(id)` records a local fork. `now()` reads the fleet (`Fleet`: every member's live sessions with machine, harness, state and Rex pane, their machines, waiting offers, held claims). `inbox` and `inboxSocket` take `TakerOptions` (`machine`, `harness`, `state`, `pane` beside `session` and `agent`); `Message.handoff` and `Message.target_machine` mark an offer. `HANDOFF_MAX_BYTES` is 50 MiB (2026-12-22).
+
 ## 1.30.0
 
 Team inbox. `send(to, text, {agent})` posts a message to a teammate's running agent by handle (`SendResult`: the message id, the recipient, their live sessions on the project); `inbox({session})` fetches the messages this session may take now and marks them delivered (`InboxFetch`: up to three in full, the rest counted); `inboxSocket({session})` gives the URL and headers for the inbox WebSocket a long-lived tap holds; `ackMessages(ids)` marks messages read; `listMessages({project, direction, all})` lists the caller's messages or, for an admin, every member's. `Message` carries sender and recipient handles, the sender's agent, whether the agent itself sent it, the project and branch, and the receipts (`delivered_at`, `delivered_to`, `read_at`, `todo_id`). `MESSAGE_TEXT_MAX` is 2000 (2026-12-22).

@@ -9,7 +9,7 @@ function fakeFetch(handler: (call: Call) => { status: number; body?: unknown } =
     const call: Call = {
       method: init?.method ?? "GET",
       url: String(input),
-      body: init?.body ? JSON.parse(init.body as string) : undefined,
+      body: typeof init?.body === "string" ? JSON.parse(init.body) : init?.body,
     };
     calls.push(call);
     const out = handler(call);
@@ -238,5 +238,38 @@ describe("team inbox", () => {
     expect(socket.url).toBe("wss://api.test/v1/inbox/socket?project=github.com--acme--web&branch=master&session=s1");
     expect(socket.headers.authorization).toBe("Bearer tok");
     expect(() => client(fn).inbox()).toThrow("session");
+    await c.inbox({ machine: "m5", harness: "pi", state: "working", pane: "block:1" });
+    expect(calls.at(-1)!.url).toContain("session=s1&machine=m5&harness=pi&state=working&pane=block%3A1");
+  });
+});
+
+describe("session handoff", () => {
+  it("creates with the project and branch, uploads raw bytes, takes, names the bundle, keeps, continues, lists and reads the fleet", async () => {
+    const { fn, calls } = fakeFetch((call) => {
+      if (call.url.endsWith("/bundle") && call.method === "PUT") return { status: 200, body: { handoff: { id: "h1", state: "offered" } } };
+      if (call.url.endsWith("/take")) return { status: 200, body: { handoff: { id: "h1", state: "taken" }, key: "k", bundle: "/v1/handoffs/h1/bundle", claims_moved: 1 } };
+      if (call.url.endsWith("/v1/handoffs") && call.method === "POST") return { status: 201, body: { id: "h1", upload: "/v1/handoffs/h1/bundle", to: { user: "u2", handle: "alice", machine: "m5" } } };
+      if (call.url.endsWith("/v1/now")) return { status: 200, body: { now: 1, members: [], offers: [], claims: [] } };
+      return { status: 200, body: { handoff: { id: "h1" }, handoffs: [] } };
+    });
+    const c = client(fn, { session: "s1" });
+    const summary = { title: "t", commits: 1, files: 2, untracked: 0, head: "a", base: "b", transcript: true };
+    const made = await c.handoffCreate({ to: "@alice/m5", harness: "claude-code", session: "s1", summary, size: 3, key: "k" });
+    expect(made.to.machine).toBe("m5");
+    expect(calls[0]).toMatchObject({ method: "POST", url: "https://api.test/v1/handoffs", body: { to: "@alice/m5", project: "github.com--acme--web", branch: "master", size: 3 } });
+    await c.handoffUpload("h1", new Uint8Array([1, 2, 3]));
+    expect(calls[1]).toMatchObject({ method: "PUT", url: "https://api.test/v1/handoffs/h1/bundle" });
+    const taken = await c.handoffTake("h1", { session: "s2", machine: "m5" });
+    expect(taken.key).toBe("k");
+    expect(calls[2]).toMatchObject({ method: "POST", body: { session: "s2", machine: "m5" } });
+    expect(c.handoffBundle("h1")).toEqual({ url: "https://api.test/v1/handoffs/h1/bundle", headers: { authorization: "Bearer tok" } });
+    await c.handoffKeep("h1");
+    await c.handoffContinue("h1");
+    expect(calls.slice(3).map((x) => x.url)).toEqual(["https://api.test/v1/handoffs/h1/keep", "https://api.test/v1/handoffs/h1/continue"]);
+    await c.handoffs({ state: "offered" });
+    expect(calls.at(-1)!.url).toBe("https://api.test/v1/handoffs?project=github.com--acme--web&state=offered");
+    await c.handoffs({ project: null, all: true });
+    expect(calls.at(-1)!.url).toBe("https://api.test/v1/handoffs?all=1");
+    expect((await c.now()).members).toEqual([]);
   });
 });

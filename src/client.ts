@@ -1,4 +1,4 @@
-import { ClaimRefused, PACKAGES_MAX, type Anchor, type Claim, type ClaimError, type ContextResponse, type ForkResult, type HookStats, type InboxFetch, type Item, type ItemInput, type Message, type Presence, type PresenceState, type PutResult, type RecallResponse, type SendResult, type Sighting, type Stats, type TurnInput } from "./types.js";
+import { ClaimRefused, PACKAGES_MAX, type Anchor, type Claim, type ClaimError, type ContextResponse, type Fleet, type ForkResult, type Handoff, type HandoffCreate, type HandoffState, type HandoffTake, type HookStats, type InboxFetch, type Item, type ItemInput, type Message, type Presence, type PresenceState, type PutResult, type RecallResponse, type SendResult, type Sighting, type Stats, type TurnInput } from "./types.js";
 import { redact } from "./redact.js";
 
 export interface ClientOptions {
@@ -18,6 +18,16 @@ export interface ClientOptions {
   fetch?: typeof fetch;
   // Background failures (flush, presence prefetch) are reported here instead of thrown.
   onError?: (err: Error) => void;
+}
+
+// What a tap says about the session on its inbox calls.
+export interface TakerOptions {
+  session?: string;
+  agent?: string;
+  machine?: string;
+  harness?: string;
+  state?: string;
+  pane?: string;
 }
 
 export class MeshpointError extends Error {
@@ -130,20 +140,85 @@ export class MeshpointClient {
   }
 
   // The messages this session may take now; the platform marks them delivered to it.
-  inbox(opts: { session?: string; agent?: string } = {}): Promise<InboxFetch> {
+  inbox(opts: TakerOptions = {}): Promise<InboxFetch> {
     const session = opts.session ?? this.session;
     if (!session) throw new Error("inbox needs a session id");
-    const q = new URLSearchParams({ project: this.project, branch: this.branch, session, ...(opts.agent ? { agent: opts.agent } : {}) });
-    return this.request<InboxFetch>("GET", `/v1/inbox?${q}`);
+    return this.request<InboxFetch>("GET", `/v1/inbox?${this.takerQuery(session, opts)}`);
+  }
+
+  // The session's project, branch and id, plus what the tap says about itself: the harness, the
+  // machine label, the presence state and the Rex pane, for the fleet view and machine-aimed handoffs.
+  private takerQuery(session: string, opts: TakerOptions): URLSearchParams {
+    const q = new URLSearchParams({ project: this.project, branch: this.branch, session });
+    for (const k of ["agent", "machine", "harness", "state", "pane"] as const) if (opts[k]) q.set(k, opts[k]!);
+    return q;
   }
 
   // Where a long-lived tap opens its inbox WebSocket: frames arrive as `{type: "message", message}`
   // and `{type: "ack", ids}` may be sent back. The caller opens the socket with these headers.
-  inboxSocket(opts: { session?: string; agent?: string } = {}): { url: string; headers: Record<string, string> } {
+  inboxSocket(opts: TakerOptions = {}): { url: string; headers: Record<string, string> } {
     const session = opts.session ?? this.session;
     if (!session) throw new Error("inboxSocket needs a session id");
-    const q = new URLSearchParams({ project: this.project, branch: this.branch, session, ...(opts.agent ? { agent: opts.agent } : {}) });
-    return { url: `${this.baseUrl.replace(/^http/, "ws")}/v1/inbox/socket?${q}`, headers: { authorization: `Bearer ${this.token}` } };
+    return { url: `${this.baseUrl.replace(/^http/, "ws")}/v1/inbox/socket?${this.takerQuery(session, opts)}`, headers: { authorization: `Bearer ${this.token}` } };
+  }
+
+  // Session handoff. `handoffCreate` announces the bundle and answers where to upload it;
+  // `handoffUpload` sends the ciphertext; the recipient's `handoffTake` gets the key once and
+  // `handoffBundle` names the download (a raw body, fetched by the caller with these headers).
+  handoffCreate(input: HandoffCreate): Promise<{ id: string; upload: string; to: { user: string; handle: string; machine: string } }> {
+    return this.request("POST", "/v1/handoffs", { ...input, project: this.project, branch: this.branch });
+  }
+
+  async handoffUpload(id: string, bytes: Uint8Array): Promise<{ handoff: Handoff }> {
+    const res = await this.fetchImpl(`${this.baseUrl}/v1/handoffs/${id}/bundle`, {
+      method: "PUT",
+      headers: { authorization: `Bearer ${this.token}`, "content-type": "application/octet-stream", "content-length": String(bytes.length) },
+      body: bytes as unknown as BodyInit,
+    });
+    const text = await res.text();
+    let parsed: { handoff: Handoff; error?: string } | undefined;
+    try {
+      parsed = text ? (JSON.parse(text) as { handoff: Handoff; error?: string }) : undefined;
+    } catch {
+      parsed = undefined;
+    }
+    if (res.status !== 200 || !parsed) throw new MeshpointError(res.status, `PUT /v1/handoffs/${id}/bundle -> ${res.status}: ${parsed?.error ?? text}`, parsed);
+    return parsed;
+  }
+
+  handoff(id: string): Promise<{ handoff: Handoff }> {
+    return this.request("GET", `/v1/handoffs/${id}`);
+  }
+
+  handoffTake(id: string, opts: { session?: string; agent?: string; machine?: string } = {}): Promise<HandoffTake> {
+    return this.request<HandoffTake>("POST", `/v1/handoffs/${id}/take`, opts);
+  }
+
+  handoffBundle(id: string): { url: string; headers: Record<string, string> } {
+    return { url: `${this.baseUrl}/v1/handoffs/${id}/bundle`, headers: { authorization: `Bearer ${this.token}` } };
+  }
+
+  handoffKeep(id: string): Promise<{ handoff: Handoff }> {
+    return this.request("POST", `/v1/handoffs/${id}/keep`, {});
+  }
+
+  handoffContinue(id: string): Promise<{ handoff: Handoff }> {
+    return this.request("POST", `/v1/handoffs/${id}/continue`, {});
+  }
+
+  // The caller's handoffs either way, newest first; `project: null` for every project, `all` for an
+  // admin's view of every member's.
+  handoffs(opts: { project?: string | null; state?: HandoffState; all?: boolean } = {}): Promise<{ handoffs: Handoff[] }> {
+    const q = new URLSearchParams();
+    if (opts.project !== null) q.set("project", opts.project ?? this.project);
+    if (opts.state) q.set("state", opts.state);
+    if (opts.all) q.set("all", "1");
+    return this.request("GET", `/v1/handoffs?${q}`);
+  }
+
+  // The fleet: every member's live sessions, machines, waiting offers and held claims.
+  now(): Promise<Fleet> {
+    return this.request<Fleet>("GET", "/v1/now");
   }
 
   ackMessages(ids: string[]): Promise<{ read: number }> {
