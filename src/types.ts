@@ -184,6 +184,9 @@ export interface ContextResponse {
   claim?: ClaimNotice | null;
   // The project lets the first edit of a session hold the branch's status item.
   auto_claim?: boolean;
+  // Completed changes to the file by other sessions in the last day, newest first; sessions still
+  // on the file appear under `presence` instead. Absent from platforms older than change notices.
+  changes?: Change[];
 }
 
 // A todo or status item held by one session: the item text is the intent, the paths its scope
@@ -402,6 +405,31 @@ export interface TurnInput {
   body: string;
   paths?: string[];
   at?: number;
+  // Identifiers the turn declared or redeclared in the files it edited (functions, classes, types,
+  // constants), read from the edit tool's input. The change notice names them.
+  symbols?: string[];
+  // Set when the turn ran a commit: HEAD afterwards, so the change notice can say what landed.
+  commit?: TurnCommit;
+}
+
+export interface TurnCommit {
+  sha: string;
+  subject: string;
+}
+
+// A completed change to one file by another session within the last day: who, on which branch,
+// which symbols, when, what the branch's status item says and the commit it landed in, when one
+// did. Shown at the edit so an agent reads the new shape instead of the one it remembers.
+export interface Change {
+  agent: string;
+  user: string;
+  branch: string;
+  path: string;
+  symbols: string[];
+  at: number;
+  commit?: TurnCommit;
+  // The title of the live status item on the change's branch, when there is one.
+  status?: string;
 }
 
 // Counts of one hook event since the previous report: how often it ran, how often the platform

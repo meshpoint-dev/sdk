@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.32.0
+
+Change notices. `TurnInput.symbols` names the identifiers a turn declared in the files it edited and `TurnInput.commit` the commit it landed; the platform keeps a one-day change log per file from them. `ContextResponse.changes` lists the completed changes to the file by other sessions (`Change`: agent, user, branch, symbols, when, the commit and the branch's status title), beside the sessions still on it under `presence` (2026-12-22).
+
 ## 1.31.0
 
 Session handoff. `handoffCreate(input)` announces a bundle (recipient `@alice`, `alice/m5` or `@me/m5`, the harness, the session, a `HandoffSummary`, the size and the bundle key); `handoffUpload(id, bytes)` sends the ciphertext; `handoff(id)`, `handoffs({project, state, all})` read; the recipient's `handoffTake(id, {session, machine})` gets the key once (`HandoffTake`, with the claims moved) and `handoffBundle(id)` names the download; the sender's `handoffKeep(id)` withdraws an untaken offer and `handoffContinue(id)` records a local fork. `now()` reads the fleet (`Fleet`: every member's live sessions with machine, harness, state and Rex pane, their machines, waiting offers, held claims). `inbox` and `inboxSocket` take `TakerOptions` (`machine`, `harness`, `state`, `pane` beside `session` and `agent`); `Message.handoff` and `Message.target_machine` mark an offer. `HANDOFF_MAX_BYTES` is 50 MiB (2026-12-22).
