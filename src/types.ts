@@ -84,6 +84,10 @@ export interface Item {
   // HEAD when the item was written; empty when unknown.
   commit_sha: string;
   state: ItemState;
+  // Why the item is stale or suspect, as the platform last recorded it: the sighting's reason from
+  // a checkout, or `reverted by owner/repo#13` when the change it was written on was reverted.
+  // Absent when the state is ok.
+  state_note?: string;
   verified_at: number;
   stale_count: number;
   // Optional slot per branch and kind; a new item with the same key supersedes the old one.

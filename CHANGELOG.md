@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.26.0
+
+`Item.state_note`: why the platform holds an item stale or suspect, as recall and the items list already sent it. New reason: `reverted by owner/repo#13`, set by the GitHub App when a merged pull request reverts the change the item was written on (2026-12-21).
+
 ## 1.25.0
 
 `MeshpointClient.listItems({ all, retracted, limit })` reads `GET /v1/items`: the branch's stored items, or with `all` every branch's, each item carrying its branch. The CLI uses it to resolve an id prefix the agent saw on another branch before retracting (2026-12-21).
