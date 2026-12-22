@@ -241,6 +241,45 @@ export interface Presence {
   since: number;
 }
 
+// A team inbox message: a short text from one member to a teammate's running agent. The platform
+// routes it to one of the recipient's live sessions (the message's project and branch first) and
+// keeps receipts: delivered when a tap took it, read when the recipient or their agent acknowledged.
+export interface Message {
+  id: string;
+  from: string;
+  from_handle: string;
+  // The sender's CLI agent name, and whether the agent itself sent it (skill or MCP) rather than the person.
+  from_agent: string;
+  by_agent: boolean;
+  to: string;
+  to_handle: string;
+  project: string;
+  branch: string;
+  text: string;
+  sent_at: number;
+  delivered_at: number | null;
+  // The agent of the session that took it.
+  delivered_to: string | null;
+  read_at: number | null;
+  // The personal-memory todo the message became when no session took it within a day.
+  todo_id: string | null;
+}
+
+export const MESSAGE_TEXT_MAX = 2000;
+
+export interface InboxFetch {
+  messages: Message[];
+  // Messages this session may take that did not fit in this answer.
+  more: number;
+}
+
+export interface SendResult {
+  id: string;
+  to: { user: string; handle: string };
+  // The recipient's live sessions on the project right now, and the state of the first.
+  live: { sessions: number; state: PresenceState | null };
+}
+
 // The organization's team principles block (the console's Team AGENTS.md), as last generated.
 export interface Principles {
   markdown: string;

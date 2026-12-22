@@ -208,3 +208,35 @@ describe("MeshpointClient", () => {
     await expect(client(fn).stats()).rejects.toThrow(/401: unauthorized/);
   });
 });
+
+describe("team inbox", () => {
+  it("sends by handle with the project and branch, masking credentials, and marks agent sends", async () => {
+    const { fn, calls } = fakeFetch(() => ({ status: 201, body: { id: "m1", to: { user: "u2", handle: "alice" }, live: { sessions: 1, state: "working" } } }));
+    const c = client(fn, { session: "s1" });
+    const out = await c.send("@alice", "use authorization: bearer abcdefghijklmnopqrstuvwxyz0123 for the probe", { agent: true });
+    expect(out.to.handle).toBe("alice");
+    expect(calls[0]).toMatchObject({ method: "POST", url: "https://api.test/v1/messages" });
+    const body = calls[0]!.body as { to: string; text: string; project: string; branch: string; agent: boolean };
+    expect(body).toMatchObject({ to: "@alice", project: "github.com--acme--web", branch: "master", agent: true });
+    expect(body.text).not.toContain("abcdefghijklmnopqrstuvwxyz0123");
+  });
+
+  it("fetches the inbox for the session, acks, lists, and names the socket", async () => {
+    const { fn, calls } = fakeFetch((call) => (call.url.includes("/v1/inbox/ack") ? { status: 200, body: { read: 1 } } : { status: 200, body: { messages: [], more: 0 } }));
+    const c = client(fn, { session: "s1" });
+    expect(await c.inbox()).toEqual({ messages: [], more: 0 });
+    expect(calls[0]!.url).toBe("https://api.test/v1/inbox?project=github.com--acme--web&branch=master&session=s1");
+    await c.inbox({ session: "s2", agent: "pi" });
+    expect(calls[1]!.url).toContain("session=s2&agent=pi");
+    expect(await c.ackMessages(["m1"])).toEqual({ read: 1 });
+    expect(calls[2]).toMatchObject({ method: "POST", url: "https://api.test/v1/inbox/ack", body: { ids: ["m1"] } });
+    await c.listMessages({ direction: "out" });
+    expect(calls[3]!.url).toBe("https://api.test/v1/messages?project=github.com--acme--web&direction=out");
+    await c.listMessages({ project: null, all: true });
+    expect(calls[4]!.url).toBe("https://api.test/v1/messages?all=1");
+    const socket = c.inboxSocket();
+    expect(socket.url).toBe("wss://api.test/v1/inbox/socket?project=github.com--acme--web&branch=master&session=s1");
+    expect(socket.headers.authorization).toBe("Bearer tok");
+    expect(() => client(fn).inbox()).toThrow("session");
+  });
+});

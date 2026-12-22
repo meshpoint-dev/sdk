@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.30.0
+
+Team inbox. `send(to, text, {agent})` posts a message to a teammate's running agent by handle (`SendResult`: the message id, the recipient, their live sessions on the project); `inbox({session})` fetches the messages this session may take now and marks them delivered (`InboxFetch`: up to three in full, the rest counted); `inboxSocket({session})` gives the URL and headers for the inbox WebSocket a long-lived tap holds; `ackMessages(ids)` marks messages read; `listMessages({project, direction, all})` lists the caller's messages or, for an admin, every member's. `Message` carries sender and recipient handles, the sender's agent, whether the agent itself sent it, the project and branch, and the receipts (`delivered_at`, `delivered_to`, `read_at`, `todo_id`). `MESSAGE_TEXT_MAX` is 2000 (2026-12-22).
+
 ## 1.29.0
 
 Item sources: `ItemSource` (`agent`, `human`, `test`, `peer`) and `ITEM_SOURCES`; `Item.source` and `Item.evidence` on recall, context and list answers; `ItemInput.source` and `ItemInput.evidence` on writes, where a `test` item needs its evidence.

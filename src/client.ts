@@ -1,4 +1,4 @@
-import { ClaimRefused, PACKAGES_MAX, type Anchor, type Claim, type ClaimError, type ContextResponse, type ForkResult, type HookStats, type Item, type ItemInput, type Presence, type PresenceState, type PutResult, type RecallResponse, type Sighting, type Stats, type TurnInput } from "./types.js";
+import { ClaimRefused, PACKAGES_MAX, type Anchor, type Claim, type ClaimError, type ContextResponse, type ForkResult, type HookStats, type InboxFetch, type Item, type ItemInput, type Message, type Presence, type PresenceState, type PutResult, type RecallResponse, type SendResult, type Sighting, type Stats, type TurnInput } from "./types.js";
 import { redact } from "./redact.js";
 
 export interface ClientOptions {
@@ -123,6 +123,43 @@ export class MeshpointClient {
   }
 
   // What to know before editing one repo-relative file: items naming it and others on it now.
+  // A message to a teammate's running agent, by handle (with or without the @). Credentials are
+  // masked before it leaves. `agent` marks a message the agent itself sends; the platform caps those.
+  send(to: string, text: string, opts: { agent?: boolean } = {}): Promise<SendResult> {
+    return this.request<SendResult>("POST", "/v1/messages", { to, text: redact(text), project: this.project, branch: this.branch, ...(opts.agent ? { agent: true } : {}) });
+  }
+
+  // The messages this session may take now; the platform marks them delivered to it.
+  inbox(opts: { session?: string; agent?: string } = {}): Promise<InboxFetch> {
+    const session = opts.session ?? this.session;
+    if (!session) throw new Error("inbox needs a session id");
+    const q = new URLSearchParams({ project: this.project, branch: this.branch, session, ...(opts.agent ? { agent: opts.agent } : {}) });
+    return this.request<InboxFetch>("GET", `/v1/inbox?${q}`);
+  }
+
+  // Where a long-lived tap opens its inbox WebSocket: frames arrive as `{type: "message", message}`
+  // and `{type: "ack", ids}` may be sent back. The caller opens the socket with these headers.
+  inboxSocket(opts: { session?: string; agent?: string } = {}): { url: string; headers: Record<string, string> } {
+    const session = opts.session ?? this.session;
+    if (!session) throw new Error("inboxSocket needs a session id");
+    const q = new URLSearchParams({ project: this.project, branch: this.branch, session, ...(opts.agent ? { agent: opts.agent } : {}) });
+    return { url: `${this.baseUrl.replace(/^http/, "ws")}/v1/inbox/socket?${q}`, headers: { authorization: `Bearer ${this.token}` } };
+  }
+
+  ackMessages(ids: string[]): Promise<{ read: number }> {
+    return this.request<{ read: number }>("POST", "/v1/inbox/ack", { ids });
+  }
+
+  // The caller's messages, newest first; with `all`, an admin or owner reads every member's received
+  // messages on the project.
+  listMessages(opts: { project?: string | null; direction?: "in" | "out"; all?: boolean } = {}): Promise<{ messages: Message[] }> {
+    const q = new URLSearchParams();
+    if (opts.project !== null) q.set("project", opts.project ?? this.project);
+    if (opts.direction) q.set("direction", opts.direction);
+    if (opts.all) q.set("all", "1");
+    return this.request<{ messages: Message[] }>("GET", `/v1/messages?${q}`);
+  }
+
   context(filePath: string): Promise<ContextResponse> {
     const q = new URLSearchParams({ project: this.project, branch: this.branch, path: filePath });
     return this.request<ContextResponse>("GET", `/v1/context?${q}`);
