@@ -1,4 +1,4 @@
-import { PACKAGES_MAX, type Anchor, type ContextResponse, type ForkResult, type HookStats, type Item, type ItemInput, type Presence, type PresenceState, type PutResult, type RecallResponse, type Sighting, type Stats, type TurnInput } from "./types.js";
+import { ClaimRefused, PACKAGES_MAX, type Anchor, type Claim, type ClaimError, type ContextResponse, type ForkResult, type HookStats, type Item, type ItemInput, type Presence, type PresenceState, type PutResult, type RecallResponse, type Sighting, type Stats, type TurnInput } from "./types.js";
 import { redact } from "./redact.js";
 
 export interface ClientOptions {
@@ -24,6 +24,8 @@ export class MeshpointError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    // The parsed JSON body of the refusal, when there was one.
+    readonly body?: unknown,
   ) {
     super(message);
     this.name = "MeshpointError";
@@ -89,11 +91,35 @@ export class MeshpointClient {
 
   // Live agents on this branch, or on every branch of the project with `all`.
   async presence(opts: { all?: boolean } = {}): Promise<Presence[]> {
+    return (await this.live(opts)).presence;
+  }
+
+  // Presence and the project's live claims (every branch) in one origin read.
+  async live(opts: { all?: boolean } = {}): Promise<{ presence: Presence[]; claims: Claim[] }> {
     const q = new URLSearchParams({ project: this.project });
     if (opts.all) q.set("all", "1");
     else q.set("branch", this.branch);
-    const out = await this.request<{ presence: Presence[] }>("GET", `/v1/presence?${q}`);
-    return out.presence;
+    const out = await this.request<{ presence: Presence[]; claims?: Claim[] }>("GET", `/v1/presence?${q}`);
+    return { presence: out.presence, claims: out.claims ?? [] };
+  }
+
+  // Holds a live todo or status for this session. Throws ClaimRefused with the holder when someone
+  // else has it, or with the cap or kind that refused it.
+  async claim(itemId: string, opts: { session?: string; paths?: string[] } = {}): Promise<{ claim: Claim; lapses_at: number }> {
+    const body = { project: this.project, branch: this.branch, item: itemId, ...(opts.session ? { session: opts.session } : {}), ...(opts.paths ? { paths: opts.paths } : {}) };
+    try {
+      return await this.request<{ claim: Claim; lapses_at: number }>("POST", "/v1/claims", body);
+    } catch (err) {
+      if (err instanceof MeshpointError && (err.status === 409 || err.status === 404) && err.body && typeof err.body === "object") {
+        const b = err.body as { error?: ClaimError; claim?: Claim; lapses_at?: number };
+        throw new ClaimRefused(err.status === 404 ? "not_found" : (b.error ?? "held"), b.claim, b.lapses_at);
+      }
+      throw err;
+    }
+  }
+
+  release(itemId: string): Promise<{ released: boolean }> {
+    return this.request<{ released: boolean }>("POST", "/v1/claims/release", { project: this.project, item: itemId });
   }
 
   // What to know before editing one repo-relative file: items naming it and others on it now.
@@ -104,13 +130,13 @@ export class MeshpointClient {
 
   // Recall is awaited; presence comes from the origin and is fetched in the background so a far
   // origin never delays the inject. The presence promise never rejects: failures go to onError.
-  async sessionStart(opts: { budget?: number; packages?: string[] } = {}): Promise<{ recall: RecallResponse; presence: Promise<Presence[]> }> {
-    const presence = this.presence().catch((err: unknown) => {
+  async sessionStart(opts: { budget?: number; packages?: string[] } = {}): Promise<{ recall: RecallResponse; presence: Promise<Presence[]>; claims: Promise<Claim[]> }> {
+    const live = this.live().catch((err: unknown) => {
       this.onError(toError(err));
-      return [] as Presence[];
+      return { presence: [] as Presence[], claims: [] as Claim[] };
     });
     const recall = await this.recall(opts);
-    return { recall, presence };
+    return { recall, presence: live.then((l) => l.presence), claims: live.then((l) => l.claims) };
   }
 
   // Buffers a turn; nothing is sent until the interval, the size cap, flush() or close().
@@ -265,7 +291,7 @@ export class MeshpointClient {
     }
     if (!okStatuses.includes(res.status)) {
       const message = (parsed as { error?: string } | undefined)?.error ?? text ?? res.statusText;
-      throw new MeshpointError(res.status, `${method} ${path} -> ${res.status}: ${message}`);
+      throw new MeshpointError(res.status, `${method} ${path} -> ${res.status}: ${message}`, parsed);
     }
     return parsed as T;
   }

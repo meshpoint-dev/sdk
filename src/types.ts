@@ -88,6 +88,9 @@ export interface Item {
   // a checkout, or `reverted by owner/repo#13` when the change it was written on was reverted.
   // Absent when the state is ok.
   state_note?: string;
+  // How the last claim on this item ended, for whoever picks it up next: holder, harness, held
+  // from and to, how it ended, last files. Set when a claim lapses or is released; cleared by a new claim.
+  claim_note?: string;
   verified_at: number;
   stale_count: number;
   // Optional slot per branch and kind; a new item with the same key supersedes the old one.
@@ -162,6 +165,46 @@ export interface Sighting {
 export interface ContextResponse {
   items: Item[];
   presence: Presence[];
+  // A teammate's live claim covering the file, with whether the project denies the edit. Absent
+  // from platforms older than claims.
+  claim?: ClaimNotice | null;
+  // The project lets the first edit of a session hold the branch's status item.
+  auto_claim?: boolean;
+}
+
+// A todo or status item held by one session: the item text is the intent, the paths its scope
+// (the item's refs plus every file the holder's session edits while the claim is live).
+export interface Claim {
+  item_id: string;
+  title: string;
+  kind: Kind;
+  user: string;
+  agent: string;
+  session: string;
+  branch: string;
+  started_at: number;
+  renewed_at: number;
+  paths: string[];
+}
+
+export interface ClaimNotice extends Claim {
+  // When the claim lapses without activity from its holder.
+  lapses_at: number;
+  // The project denies edits inside the claim (Pro, per-project setting).
+  block: boolean;
+}
+
+export type ClaimError = "held" | "not_found" | "kind" | "session_cap" | "project_cap";
+
+export class ClaimRefused extends Error {
+  constructor(
+    readonly code: ClaimError,
+    readonly claim?: Claim,
+    readonly lapses_at?: number,
+  ) {
+    super(code === "held" && claim ? `held by ${claim.user} (${claim.agent})` : code);
+    this.name = "ClaimRefused";
+  }
 }
 
 export interface Checkpoint {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.28.0
+
+Claims. `claim(itemId, {session, paths})` holds a live todo or status for this session and throws `ClaimRefused` (code `held` with the holder's claim, `kind`, `session_cap`, `project_cap`, `not_found`) when the platform refuses; `release(itemId)` ends one. `live()` returns presence and the project's live claims in one read, and `sessionStart()` adds a `claims` promise beside `presence`. `ContextResponse.claim` is a teammate's claim covering the file (`ClaimNotice`: the claim, `lapses_at`, `block`), `ContextResponse.auto_claim` the project's auto-claim setting; `Item.claim_note` says how the item's last claim ended (2026-12-21).
+
 ## 1.27.0
 
 `Presence.state` (`working`, `idle` or `blocked`) and `Presence.since`: what a teammate's agent is doing now and since when, as its harness reported. `setPresence(paths, state?)` takes the state; `setState(state)` sends it alone and keeps the files (2026-12-21).
