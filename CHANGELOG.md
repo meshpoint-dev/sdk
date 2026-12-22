@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.29.0
+
+Item sources: `ItemSource` (`agent`, `human`, `test`, `peer`) and `ITEM_SOURCES`; `Item.source` and `Item.evidence` on recall, context and list answers; `ItemInput.source` and `ItemInput.evidence` on writes, where a `test` item needs its evidence.
+
 ## 1.28.0
 
 Claims. `claim(itemId, {session, paths})` holds a live todo or status for this session and throws `ClaimRefused` (code `held` with the holder's claim, `kind`, `session_cap`, `project_cap`, `not_found`) when the platform refuses; `release(itemId)` ends one. `live()` returns presence and the project's live claims in one read, and `sessionStart()` adds a `claims` promise beside `presence`. `ContextResponse.claim` is a teammate's claim covering the file (`ClaimNotice`: the claim, `lapses_at`, `block`), `ContextResponse.auto_claim` the project's auto-claim setting; `Item.claim_note` says how the item's last claim ended (2026-12-21).

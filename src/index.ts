@@ -1,7 +1,7 @@
 export { MeshpointClient, MeshpointError, type ClientOptions } from "./client.js";
 export { ID_RE, projectIdFromRemote } from "./project.js";
-export { ClaimRefused } from "./types.js";
-export type { Anchor, Check, Checkpoint, Claim, ClaimError, ClaimNotice, ContextResponse, ForkResult, HookStats, Item, ItemInput, ItemState, Kind, Presence, PresenceState, Principles, PutResult, RecallResponse, Sighting, SightingResult, Stats, TurnInput } from "./types.js";
+export { ClaimRefused, ITEM_SOURCES } from "./types.js";
+export type { Anchor, Check, Checkpoint, Claim, ClaimError, ClaimNotice, ContextResponse, ForkResult, HookStats, Item, ItemInput, ItemSource, ItemState, Kind, Presence, PresenceState, Principles, PutResult, RecallResponse, Sighting, SightingResult, Stats, TurnInput } from "./types.js";
 export { ANCHOR_TEXT_MAX, ANCHORS_PER_REF_MAX, DECAY_KINDS, DECAY_MS, isExpired, KINDS, lastSeenAt, ME_BRANCH, ME_PROJECT, ORG_BRANCH, ORG_PROJECT, PACKAGES_MAX, UPSTREAM_PROJECT } from "./types.js";
 export { globToRegExp, matchesGlob } from "./glob.js";
 export { CORRECTION_PROMPT_CHARS, isCorrection } from "./corrections.js";

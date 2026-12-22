@@ -2,6 +2,12 @@
 
 export type Kind = "fact" | "decision" | "gotcha" | "convention" | "status" | "todo";
 
+// Where an item's knowledge came from, declared at the write. `agent`: the writing agent's own
+// observation (default). `human`: a person wrote it. `test`: the agent ran something; `evidence`
+// carries the command and what it showed. `peer`: relayed from what a teammate said, unverified.
+export type ItemSource = "agent" | "human" | "test" | "peer";
+export const ITEM_SOURCES: readonly ItemSource[] = ["agent", "human", "test", "peer"];
+
 export const KINDS: readonly Kind[] = ["fact", "decision", "gotcha", "convention", "status", "todo"];
 
 // Verification state: `ok` is unverified or verified, `suspect` means the code the item quotes moved
@@ -91,6 +97,10 @@ export interface Item {
   // How the last claim on this item ended, for whoever picks it up next: holder, harness, held
   // from and to, how it ended, last files. Set when a claim lapses or is released; cleared by a new claim.
   claim_note?: string;
+  // Declared at the write; platforms before sources leave it out, which reads as `agent`.
+  source?: ItemSource;
+  // What the item rests on: a test item's command and result, a distilled item's transcript quote.
+  evidence?: string;
   verified_at: number;
   stale_count: number;
   // Optional slot per branch and kind; a new item with the same key supersedes the old one.
@@ -127,6 +137,10 @@ export interface ItemInput {
   created_at?: number;
   confirmations?: number;
   provenance?: string;
+  // Where the knowledge came from; absent means the agent's own observation. A `test` item
+  // needs `evidence`, the command run and what it showed, or the platform refuses the write.
+  source?: ItemSource;
+  evidence?: string;
   refs?: string[];
   anchors?: Anchor[];
   paths?: string[];
