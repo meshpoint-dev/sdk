@@ -270,6 +270,9 @@ export interface Message {
   // named one. Absent from platforms older than handoffs.
   handoff?: string | null;
   target_machine?: string | null;
+  // The sender asked for an idle session to be woken for it (`meshpoint send --wake`); the relay
+  // pushes it in at once instead of holding it for the next hook. Absent from older platforms.
+  wake?: boolean;
 }
 
 export const MESSAGE_TEXT_MAX = 2000;

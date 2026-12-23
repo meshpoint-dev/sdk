@@ -219,6 +219,10 @@ describe("team inbox", () => {
     const body = calls[0]!.body as { to: string; text: string; project: string; branch: string; agent: boolean };
     expect(body).toMatchObject({ to: "@alice", project: "github.com--acme--web", branch: "master", agent: true });
     expect(body.text).not.toContain("abcdefghijklmnopqrstuvwxyz0123");
+    expect(body).not.toHaveProperty("wake");
+    await c.send("@alice", "stop now", { wake: true });
+    expect(calls[1]!.body).toMatchObject({ wake: true });
+    expect(calls[1]!.body).not.toHaveProperty("agent");
   });
 
   it("fetches the inbox for the session, acks, lists, and names the socket", async () => {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.33.0
+
+`send(to, text, { wake: true })` asks for the recipient's idle session to be woken for the message; `Message.wake` carries the flag to the taker (2026-12-23).
+
 ## 1.32.0
 
 Change notices. `TurnInput.symbols` names the identifiers a turn declared in the files it edited and `TurnInput.commit` the commit it landed; the platform keeps a one-day change log per file from them. `ContextResponse.changes` lists the completed changes to the file by other sessions (`Change`: agent, user, branch, symbols, when, the commit and the branch's status title), beside the sessions still on it under `presence` (2026-12-22).

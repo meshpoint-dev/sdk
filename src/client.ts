@@ -135,8 +135,9 @@ export class MeshpointClient {
   // What to know before editing one repo-relative file: items naming it and others on it now.
   // A message to a teammate's running agent, by handle (with or without the @). Credentials are
   // masked before it leaves. `agent` marks a message the agent itself sends; the platform caps those.
-  send(to: string, text: string, opts: { agent?: boolean } = {}): Promise<SendResult> {
-    return this.request<SendResult>("POST", "/v1/messages", { to, text: redact(text), project: this.project, branch: this.branch, ...(opts.agent ? { agent: true } : {}) });
+  // `wake` asks for the recipient's idle session to be woken for it instead of waiting for its next hook.
+  send(to: string, text: string, opts: { agent?: boolean; wake?: boolean } = {}): Promise<SendResult> {
+    return this.request<SendResult>("POST", "/v1/messages", { to, text: redact(text), project: this.project, branch: this.branch, ...(opts.agent ? { agent: true } : {}), ...(opts.wake ? { wake: true } : {}) });
   }
 
   // The messages this session may take now; the platform marks them delivered to it.
